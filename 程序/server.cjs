@@ -1,7 +1,6 @@
 'use strict';
 // 平安街区 · 电脑手机联动，仅限私有网络模拟演示。
 const http=require('node:http'),os=require('node:os'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const {spawn}=require('node:child_process');
 const QRCode=require('./qr'),levels=require('./qr/QRErrorCorrectLevel');
 const ROOT=path.dirname(__dirname);
 const page=require('./page.cjs');
@@ -159,13 +158,11 @@ function create({test=false,ttl=20*60*1000,storeFile=test?null:path.join(ROOT,"�
  return {listen:port=>bind(local,'127.0.0.1',port,false),close(){stop();maps.close();close(local)},local};
 }
 if(require.main===module){
- const app=create();
- app.listen(8310).then(port=>{
-   const url='http://127.0.0.1:'+port+'/';
-   console.log('平安街区 · Google 地图联动版\n请在电脑浏览器中打开 '+url+'\n点击看板右上角的「手机联动」，在自用网络上生成二维码。关闭本窗口或按 Ctrl+C 结束。');
-   if(process.argv.includes('--open')&&process.platform==='win32')spawn('rundll32.exe',['url.dll,FileProtocolHandler',url],{windowsHide:true,detached:true,stdio:'ignore'}).unref();
- }).catch(()=>{console.error('联动看板启动失败。若看板已打开，请使用原窗口 http://127.0.0.1:8310/ 。');process.exitCode=1});
- for(const sig of ['SIGINT','SIGTERM'])process.once(sig,()=>app.close());
+ require('./launcher.cjs').run(create).catch(err=>{
+   const reason=err instanceof SyntaxError?'请检查联动数据/records.json 的格式，原文件已保留。':err.message;
+   console.error('联动看板启动失败。'+reason);
+   process.exitCode=1;
+ });
 }
 module.exports={create,qrSvg,privateV4,sameNetwork};
 

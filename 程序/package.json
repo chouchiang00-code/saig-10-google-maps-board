@@ -1,7 +1,7 @@
 {
   "name": "saig-10-linked-board",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "平安街区 · 第10题电脑手机联动演示",
   "engines": {
     "node": ">=20"
