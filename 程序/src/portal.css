@@ -1,0 +1,7 @@
+*{box-sizing:border-box}
+html,body,#geo{width:100%;height:100%;margin:0}
+.station{display:flex;align-items:center;justify-content:center;font:700 13px/1.1 system-ui,sans-serif;
+  background:#fff;border:2px solid #2358c6;border-radius:10px;position:relative;box-shadow:0 3px 8px #0b2c6440;color:#143a82;padding:7px 10px;transform:translateY(-6px)}
+.station:after{position:absolute;content:"";top:100%;border-top:7px solid #2358c6;border-left:6px solid transparent;border-right:6px solid transparent}
+.station.active,.station:hover{background:#174abb;border-color:#fff;box-shadow:0 0 0 4px #2162dd4a,0 3px 9px #17346140;color:#fff}
+.station.active:after{border-top-color:white}
