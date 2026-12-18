@@ -38,3 +38,6 @@ desktop.ini
 *.webp
 *.mp4
 *.har
+
+# Licensed site references only
+!/程序/assets/photos/*.jpg

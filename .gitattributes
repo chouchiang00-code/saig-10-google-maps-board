@@ -2,3 +2,4 @@
 *.woff2 binary
 *.cmd -text
 /02_*.html -text
+*.jpg binary

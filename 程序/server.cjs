@@ -5,6 +5,7 @@ const {spawn}=require('node:child_process');
 const QRCode=require('./qr'),levels=require('./qr/QRErrorCorrectLevel');
 const ROOT=path.dirname(__dirname);
 const page=require('./page.cjs');
+const photos=require('./photos.cjs');
 const repository=require('./state.cjs');
 const createMapsPortal=require('./portal.cjs');
 const preview=fs.readFileSync(path.join(__dirname,'preview.html'),'utf8');
@@ -93,6 +94,7 @@ function create({test=false,ttl=20*60*1000,storeFile=test?null:path.join(ROOT,"è
    const peer=req.socket.remoteAddress;
    if(!s.base||session!==s||Date.now()>=s.expiry||req.headers.host!==s.authority||
       !(test?peer==='127.0.0.1':sameNetwork(nic,peer)))return notFound(res);
+   if(photos.serve(req,res))return;
    if(req.url.startsWith('/api/'))return api(req,res,s.key,s);
    if(req.method!=='GET'&&req.method!=='HEAD')return send(res,405,'','text/plain');
    if(!req.url.startsWith('/')||req.url.startsWith('//')||req.url.split('?')[0]!=='/'||req.url.length>120)return notFound(res);
@@ -123,6 +125,7 @@ function create({test=false,ttl=20*60*1000,storeFile=test?null:path.join(ROOT,"è
  const local=http.createServer(async(req,res)=>{
   const host='127.0.0.1:'+req.socket.localPort;
   if(req.headers.host!==host||req.socket.remoteAddress!=='127.0.0.1'||(req.headers.origin&&req.headers.origin!=='http://'+host))return notFound(res);
+  if(photos.serve(req,res))return;
   if(req.url.startsWith('/api/'))return req.headers['x-demo']===previewKey?api(req,res,previewKey,true):api(req,res,csrf,null);
   if(req.method==='GET'){
    if(req.url==='/')return send(res,200,page(csrf,'desk'),'text/html; charset=utf-8',{'X-Frame-Options':'DENY','Content-Security-Policy':"frame-ancestors 'none'"});

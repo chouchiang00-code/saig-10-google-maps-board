@@ -151,6 +151,7 @@ function showReview(to) {
   openBox(to==='confirmed'?'人工确认':to==='false'?'标记误报':'登记已处置',`<div class="caseheader">
     <b>${M.topic(shown.type).name} · ${M.site(shown.point).name}</b><span>${shown.id}　${stamp(shown.occurred)}</span>
     <div>${badge(a.from)}${icon('right',16)}${badge(to)}</div></div>
+    <details class="review-shot"><summary>核对模拟截图 · ${shown.id}</summary>${evidenceArt(shown)}</details>
     <p class="help">${questions}</p>${staff()}
     <label>复核说明 <i>必选</i>${select('reason','复核说明',a.reasons,'','选择与本次人工判断相符的说明')}</label>
     ${to==='resolved'?`<label>处置结果 <i>必选</i>${select('result','处置结果',M.outcomes,'','请选择处置结果')}</label>`:''}
@@ -274,6 +275,7 @@ document.addEventListener('click',event=>{
   const button=event.target.closest('button[data-do]');
   if(!button || button.disabled || saving) return;
   const {do:act,id,key,code,point,to}=button.dataset;
+  if(act.startsWith('photo-')){PhotoDesk.act(act,key);return}
   if(act.startsWith('map-')){Atlas.action(act,point,id);return}
   switch(act) {
     case 'board':resetBoard();render();break;

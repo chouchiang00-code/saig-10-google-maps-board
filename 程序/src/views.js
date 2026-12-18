@@ -76,7 +76,7 @@ function listView(items,dayData) {
     ${items.length?items.map(event=>{
       const key=M.status(event), topic=M.topic(event.type);
       return `<button class="entry ${event.id===view.id?'selected':''}" data-do="choose" data-id="${event.id}" title="${event.id} · ${typeTitle(event)}" aria-pressed="${event.id===view.id}">
-       <span class="typepic">${icon(topic.icon,21)}</span>
+       ${PhotoDesk.thumbnail(event)}
        <span class="entrytext"><span class="entrytitle"><b>${topic.name}</b> ${badge(key)}</span>
        <span class="entrysub"><span>${M.site(event.point).name}</span><span class="entryid">${event.id}</span><time>${event.occurred.slice(11)}</time></span></span>
       </button>`;
@@ -95,7 +95,7 @@ function history(event) {
     ${timelineItems(event)}</details>${btn('audit','完整记录','expand','link audit')}</div>`;
 }
 function detailView(event) {
-  const head=`<div class="paneltitle"><h2>提示详情</h2>${event?`<span class="eventcode">${event.id}</span>`:''}</div>`;
+  const head=`<div class="paneltitle"><h2>提示详情</h2>${event?`<span class="eventcode">${event.point} · 模拟提示</span>`:''}</div>`;
   if (!event) return `<section class="panel inspection">${head}${empty('暂无选中提示','请选择列表中的一条提示查看截图及复核记录。',btn('tab','返回列表','list','outline','data-key="list"'))}</section>`;
   const state=M.status(event), type=M.topic(event.type);
   const hint={
@@ -106,10 +106,7 @@ function detailView(event) {
   }[state];
   return `<section class="panel inspection" aria-label="提示详情">${head}
   <div class="inspectbody" data-event="${event.id}">
-  <div class="shotbox">
-    <button class="evidence" data-do="backtoevent" title="定位列表中的 ${event.id}" aria-label="查看对应列表项 ${event.id}">${evidenceArt(event)}</button>
-    ${tiny('expand','放大模拟截图','expand','expand')}
-  </div>
+  ${PhotoDesk.panel(event)}
   <div class="factstitle"><h3>${type.name}</h3>${badge(state)}</div>
   <div class="facts">${icon('pin',15)}${M.site(event.point).name}<span></span>${icon('clock',15)}${event.occurred.slice(11)}<em>#${type.id}</em></div>
   <p class="finding">${M.message(event)}</p>
