@@ -40,7 +40,9 @@ function summary(today) {
   const cards=[['all','当日提示','layers'], ...codes.map(k=>[k,M.states[k].name,M.states[k].icon])];
   const date=view.date;
 
-  return `<section class="summary" aria-label="当日状态汇总">
+  return `<button type="button" class="day-toggle" data-do="day-toggle" aria-expanded="false" aria-controls="day-summary">
+    <span>${icon("calendar",15)}${date}</span><span>当日 ${values.all} 条　<b>待复核 ${values.waiting}</b></span>${icon("down",16)}
+  </button><section class="summary" id="day-summary" aria-label="当日状态汇总">
     <div class="dategroup">
       <div class="datecaption"><span>值班日期</span>${btn('dates','有记录的日期','down','link','title="快速切换有记录的日期"')}</div>
       <div class="dayline">${tiny('prevday','前一天','left','',''+(date==='2000-01-01'?'disabled':''))}
@@ -50,7 +52,9 @@ function summary(today) {
     <div class="stats">${cards.map(([key,label,pic])=>{
       const active=view.page==='board' && (view.status || 'all')===key;
       return `<button class="stat ${key} ${active?'on':''}" data-do="status" data-code="${key}" aria-pressed="${active}" title="筛选当日${label}">
-        <span class="statpic">${icon(pic,23)}</span>
+        <span class="statpic">${icon(pic,23)}${key==="all"?"":`<svg class="stat-ring" viewBox="0 0 44 44" aria-hidden="true">
+          <circle cx="22" cy="22" r="20"/><circle cx="22" cy="22" r="20" pathLength="100" stroke-dasharray="${100*values[key]/Math.max(1,values.all)} 100"/>
+        </svg>`}</span>
         <span class="stext"><span class="slabel">${label}</span><strong>${values[key]}</strong></span>
       </button>`;
     }).join('')}</div>
@@ -125,12 +129,12 @@ function detailView(event,today) {
   }[state];
   return `<section class="panel inspection" aria-label="提示详情">${head}
   <div class="inspectbody" data-event="${event.id}">
+  <div class="factstitle"><h3>${type.name}</h3>${badge(state)}</div>
+  <div class="facts">${icon('pin',15)}${M.site(event.point).name}<span></span>${icon('clock',15)}${event.occurred.slice(11)}<em>#${type.id}</em></div>
   <div class="shotbox">
     <button class="evidence" data-do="backtoevent" title="定位列表中的 ${event.id}" aria-label="查看对应列表项 ${event.id}">${evidenceArt(event)}</button>
     ${tiny('expand','放大模拟截图','expand','expand')}
   </div>
-  <div class="factstitle"><h3>${type.name}</h3>${badge(state)}</div>
-  <div class="facts">${icon('pin',15)}${M.site(event.point).name}<span></span>${icon('clock',15)}${event.occurred.slice(11)}<em>#${type.id}</em></div>
   <p class="finding">${M.message(event)}</p>
   <div class="review">
     <div class="actionrow">${actions.map(to=>{
@@ -165,7 +169,7 @@ function dailyView(today) {
     const biggest=Math.max(1,...items.map(d=>d.all));
     return `<section class="panel distribution"><div class="paneltitle"><h2>${heading}</h2><small>点击数字查看明细</small></div>
       <table><thead><tr><th>${key==='type'?'提示类型':'点位名称'}</th><th>总数</th><th>待复核</th><th title="已确认待处置">待处置</th><th>误报</th><th>已处置</th></tr></thead>
-      <tbody>${items.map(d=>`<tr><td><span>${d.name}</span><i class="bar" style="width:${(d.all/biggest)*100}%"></i></td>
+      <tbody>${items.map(d=>`<tr><td><span>${d.name}</span><i class="bar" aria-hidden="true" style="width:${(d.all/biggest)*100}%">${codes.map(k=>`<i class="${k}" style="flex:${d[k]}"></i>`).join("")}</i></td>
       ${['all',...codes].map(k=>`<td><button data-do="drill" data-key="${key}" data-code="${k}" data-id="${d.id}" title="${d.name} · ${M.states[k]?.name || '全部'}" ${d[k]?'':'disabled'}>${d[k]}</button></td>`).join('')}</tr>`).join('')}</tbody></table></section>`;
   };
   const totals=today.totals;

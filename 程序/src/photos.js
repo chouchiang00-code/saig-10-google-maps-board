@@ -8,7 +8,7 @@ const PhotoDesk=(()=>{
     if(!byPoint.has(point))byPoint.set(point,[]);
     byPoint.get(point).push(entry);
   }
-  let selected='',index=0,drawn=false;
+  let selected='',index=0,drawn=true;
   const pool=event=>byPoint.get(event.point)||[];
   // 依场所与演示类型选择视角。复核结果、事件编号和手机状态均不影响选片。
   function first(event){
@@ -18,7 +18,7 @@ const PhotoDesk=(()=>{
   function choose(event){
     const key=space.id+'|'+event.id;
     if(key!==selected){
-      selected=key;index=first(event)%pool(event).length;drawn=false;
+      selected=key;index=first(event)%pool(event).length;drawn=true;
     }
     return pool(event)[index];
   }
@@ -61,12 +61,12 @@ const PhotoDesk=(()=>{
     return `<div class="ref-view" data-ref-event="${event.id}">
       <div class="ref-controls">
         <div class="ref-choice" role="group" aria-label="图片类型">
-          <button type="button" data-do="photo-real" aria-pressed="${!sim}">实景参考</button>
           <button type="button" data-do="photo-shot" aria-pressed="${sim}">模拟截图</button>
+          <button type="button" data-do="photo-real" aria-pressed="${!sim}">实景参考</button>
         </div>
         ${sim?btn('expand','放大截图','expand','link ref-zoom'):arrows(event)}
       </div>
-      ${broken?`<div class="photo-unavailable" role="status">照片不可用，已显示模拟截图。${btn('photo-next','换一张','right','link')}</div>`:''}
+      ${broken&&!drawn?`<div class="photo-unavailable" role="status">照片不可用，已显示模拟截图。${btn('photo-next','换一张','right','link')}</div>`:''}
       ${ref}${simulation}
       <div class="ref-under">
         <button type="button" class="ref-index" data-do="backtoevent" title="定位对应列表项">${icon('locate',14)}${event.id}</button>

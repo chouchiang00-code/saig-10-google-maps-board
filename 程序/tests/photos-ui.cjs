@@ -37,13 +37,18 @@ async function run(){
         assert.equal(await p.locator('.entry.selected img').getAttribute('data-ref-image'),id);
         return id;
       };
-      await p.goto(url);await p.locator('.ref-main').waitFor();
+      await p.goto(url);await p.locator('.shotbox:visible .shot').waitFor();
+      assert.equal(await p.locator('.shotbox:visible .shot').getAttribute('data-event'),'E261218-012');
+      await capture('模拟事件优先');
       await p.evaluate(()=>Promise.all(Array.from(document.images,i=>i.decode())));
       const list=await p.locator('.entry').evaluateAll(rows=>rows.map(el=>({id:el.dataset.id,photo:el.querySelector('img').dataset.refImage})));
       assert.equal(list.length,12);assert.equal(new Set(list.map(e=>e.photo)).size,12);
-      await capture('看板与公开照片');
+
       for(const row of list){
         await p.locator('.entry[data-id="'+row.id+'"]').click();
+        assert.equal(await p.locator('.shotbox:visible .shot').getAttribute('data-event'),row.id);
+        await tap('photo-real');
+        if(row===list[0])await capture('看板与公开照片');
         assert.equal(await main(),row.photo);assert.equal(await p.locator('.ref-view').getAttribute('data-ref-event'),row.id);
         assert.equal(await p.locator('.marker.picked').getAttribute('data-point'),row.photo.slice(0,3));
         await tap('photo-shot');assert.equal(await p.locator('.shotbox:visible .shot').getAttribute('data-event'),row.id);
@@ -54,7 +59,7 @@ async function run(){
       const seen=new Set();
       for(const site of ['P01','P02','P03','P04','P05','P06']){
         const row=list.find(e=>e.photo.startsWith(site));
-        await p.locator('.entry[data-id="'+row.id+'"]').click();await tap('photo-open');
+        await p.locator('.entry[data-id="'+row.id+'"]').click();await tap('photo-real');await tap('photo-open');
         const box=p.locator('#modal');
         await box.locator('.ref-large').waitFor();
         if(site==='P03')await capture('实景画廊与授权');
@@ -98,6 +103,15 @@ async function run(){
         await p.keyboard.press('Escape');
       }
       pass(name+' 12 组横竖屏无横向溢出，放大模拟截图与提交前复核图一致');
+      await p.setViewportSize({width:390,height:844});
+      await tap('day-toggle');
+      assert.equal(await p.locator('#day-summary').isVisible(),true);
+      await tap('day-toggle');
+      assert.equal(await p.locator('#day-summary').isVisible(),false);
+      await tap('nextwaiting');
+      assert.equal(await p.locator('.shotbox:visible .shot').getAttribute('data-event'),'E261218-011');
+      assert.equal(await p.locator('.stat.waiting').getAttribute('aria-pressed'),'true');
+      pass(name+' 手机日期筛选可展开，切换待复核队列后显示对应模拟截图');
       await ctx.close();
     }
     const fault=await browser.newContext({locale:'zh-CN',viewport:{width:1440,height:900}});
@@ -109,7 +123,12 @@ async function run(){
     });
     const p=await fault.newPage();p.setDefaultTimeout(6500);
     p.on('pageerror',e=>report.errors.push(e.message));
-    await p.goto(host);await p.locator('.photo-unavailable').waitFor();
+    await p.goto(host);
+    // 前一轮「下一条待复核」已在联动端共享所选提示，明确选回故障注入的点位。
+    await p.locator('.entry[data-id="E261218-012"]').click();
+    assert.equal(await p.locator('.shotbox:visible .shot').getAttribute('data-event'),'E261218-012');
+    await p.locator('[data-do="photo-real"]').click();
+    await p.locator('.photo-unavailable').waitFor();
     assert.equal(await p.locator('.shotbox:visible .shot').getAttribute('data-event'),'E261218-012');
     await p.locator('.photo-unavailable [data-do=photo-next]').click();
     await p.locator('.ref-main').evaluate(i=>i.decode());assert.equal(await p.locator('.ref-main').getAttribute('data-ref-image'),'P03-b');

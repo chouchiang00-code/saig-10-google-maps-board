@@ -40,7 +40,9 @@ function summary(today) {
   const cards=[['all','当日提示','layers'], ...codes.map(k=>[k,M.states[k].name,M.states[k].icon])];
   const date=view.date;
 
-  return `<section class="summary" aria-label="当日状态汇总">
+  return `<button type="button" class="day-toggle" data-do="day-toggle" aria-expanded="false" aria-controls="day-summary">
+    <span>${icon("calendar",15)}${date}</span><span>当日 ${values.all} 条　<b>待复核 ${values.waiting}</b></span>${icon("down",16)}
+  </button><section class="summary" id="day-summary" aria-label="当日状态汇总">
     <div class="dategroup">
       <div class="datecaption"><span>值班日期</span>${btn('dates','有记录的日期','down','link','title="快速切换有记录的日期"')}</div>
       <div class="dayline">${tiny('prevday','前一天','left','',''+(date==='2000-01-01'?'disabled':''))}
@@ -50,7 +52,9 @@ function summary(today) {
     <div class="stats">${cards.map(([key,label,pic])=>{
       const active=view.page==='board' && (view.status || 'all')===key;
       return `<button class="stat ${key} ${active?'on':''}" data-do="status" data-code="${key}" aria-pressed="${active}" title="${key==='all'?'查看当日全部提示':'筛选当日'+label}">
-        <span class="statpic">${icon(pic,23)}</span>
+        <span class="statpic">${icon(pic,23)}${key==="all"?"":`<svg class="stat-ring" viewBox="0 0 44 44" aria-hidden="true">
+          <circle cx="22" cy="22" r="20"/><circle cx="22" cy="22" r="20" pathLength="100" stroke-dasharray="${100*values[key]/Math.max(1,values.all)} 100"/>
+        </svg>`}</span>
         <span class="stext"><span class="slabel">${label}</span><strong>${values[key]}</strong></span>
       </button>`;
     }).join('')}</div>
@@ -94,7 +98,7 @@ function history(event) {
     <summary>${icon('history',17)}记录追溯 <span class="amount">${event.logs.length+1}</span> ${icon('down',15,'chev')}</summary>
     ${timelineItems(event)}</details>${btn('audit','完整记录','expand','link audit')}</div>`;
 }
-function detailView(event) {
+function detailView(event,today) {
   const head=`<div class="paneltitle"><h2>提示详情</h2>${event?`<span class="eventcode">${event.point} · 模拟提示</span>`:''}</div>`;
   if (!event) return `<section class="panel inspection">${head}${empty('暂无选中提示','请选择列表中的一条提示查看截图及复核记录。',btn('tab','返回列表','list','outline','data-key="list"'))}</section>`;
   const state=M.status(event), type=M.topic(event.type);
@@ -106,16 +110,17 @@ function detailView(event) {
   }[state];
   return `<section class="panel inspection" aria-label="提示详情">${head}
   <div class="inspectbody" data-event="${event.id}">
-  ${PhotoDesk.panel(event)}
   <div class="factstitle"><h3>${type.name}</h3>${badge(state)}</div>
   <div class="facts">${icon('pin',15)}${M.site(event.point).name}<span></span>${icon('clock',15)}${event.occurred.slice(11)}<em>#${type.id}</em></div>
+  ${PhotoDesk.panel(event)}
   <p class="finding">${M.message(event)}</p>
   <div class="review">
     <div class="actionrow">${actions.map(to=>{
       const a=M.actions[to], ok=a.from===state;
       return btn('review',a.name,a.icon,ok?'go '+to:'inactive',`data-to="${to}" title="${ok?'人工'+a.name:hint}" ${ok?'':'disabled'}`);
     }).join('')}</div>
-    <span class="statehint">${hint}</span>
+    <div class="statehint"><span>${hint}</span>
+    ${today.totals.waiting>(state==="waiting"?1:0)?btn("nextwaiting","下一条待复核","right","link reverse",'title="按当日时间顺序切到待复核列表，清除点位和类型筛选"'):""}</div>
   </div>${history(event)}</div></section>`;
 }
 function printHeading(today) {
@@ -127,7 +132,7 @@ function dailyView(today) {
     const biggest=Math.max(1,...items.map(d=>d.all));
     return `<section class="panel distribution"><div class="paneltitle"><h2>${heading}</h2><small>点击数字查看明细</small></div>
       <table><thead><tr><th>${key==='type'?'提示类型':'点位名称'}</th><th>总数</th><th>待复核</th><th title="已确认待处置">待处置</th><th>误报</th><th>已处置</th></tr></thead>
-      <tbody>${items.map(d=>`<tr><td><span>${d.name}</span><i class="bar" style="width:${(d.all/biggest)*100}%"></i></td>
+      <tbody>${items.map(d=>`<tr><td><span>${d.name}</span><i class="bar" aria-hidden="true" style="width:${(d.all/biggest)*100}%">${codes.map(k=>`<i class="${k}" style="flex:${d[k]}"></i>`).join("")}</i></td>
       ${['all',...codes].map(k=>`<td><button data-do="drill" data-key="${key}" data-code="${k}" data-id="${d.id}" title="${d.name} · ${M.states[k]?.name || '全部'}" ${d[k]?'':'disabled'}>${d[k]}</button></td>`).join('')}</tr>`).join('')}</tbody></table></section>`;
   };
   const totals=today.totals;

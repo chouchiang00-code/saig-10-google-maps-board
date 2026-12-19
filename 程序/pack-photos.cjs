@@ -22,7 +22,7 @@ function section(marker,content){
   html=html.slice(0,start+first.length)+'\n'+content.trim()+'\n'+html.slice(end);
 }
 section('PHOTOS',code);
-section('REFERENCES',read(path.join(__dirname,'src','photos.css')));
+section('REFERENCES',read(path.join(__dirname,'src','photos.css'))+'\n'+read(path.join(__dirname,'..','console.css')));
 const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const hash=digest(js).digest('base64');
 html=html.replace(/script-src 'sha256-[^']+'/,()=>`script-src 'sha256-${hash}'`);

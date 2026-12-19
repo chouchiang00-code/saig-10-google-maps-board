@@ -343,6 +343,8 @@ document.addEventListener('click',event=>{
       resetBoard();
       view.status=code==='all'?'':code;view.id='';render();break;
     case 'tab':view.tab=key;render({keepScroll:true});break;
+    case 'day-toggle':
+      button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'));break;
     case 'sort':view.asc=!view.asc;render();break;
     case 'clear':cleanFilters();resetBoard();render();break;
     case 'clearslot':view.slot='';resetBoard();render();break;

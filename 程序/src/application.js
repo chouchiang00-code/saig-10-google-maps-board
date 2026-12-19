@@ -75,7 +75,7 @@ function render({keepScroll=false,reveal=false}={}) {
   const daily=view.page==='daily';
   app.className=daily?'daily':'board';
   app.innerHTML=titlebar()+`<div class="workspacebody">${daily?printHeading(today):''}${summary(today)}
-    ${daily?dailyView(today):mobileTabs()+`<div class="stage tab-${view.tab}">${listView(items,today.data)}${Atlas.panel(today,shown)}${detailView(shown)}</div>
+    ${daily?dailyView(today):mobileTabs()+`<div class="stage tab-${view.tab}">${listView(items,today.data)}${Atlas.panel(today,shown)}${detailView(shown,today)}</div>
     <footer class="floor"><span>${icon('info',14)} 仅供导师席验收 · 全部为模拟提示，须人工复核</span><span>北京时间（UTC+8）　记录保存在联动电脑</span></footer>`}</div>`;
   remember();D.paint();Atlas.refresh();
   if(!daily) {
@@ -296,8 +296,17 @@ document.addEventListener('click',event=>{
       resetBoard();
       view.status=code==='all'?'':code;view.id='';render();break;
     case 'tab':view.tab=key;render({keepScroll:true});break;
+    case 'day-toggle':
+      button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'));break;
     case 'sort':view.asc=!view.asc;render();break;
     case 'clear':Atlas.shrink();cleanFilters();resetBoard();render();break;
+    case 'nextwaiting':{
+      const events=M.rows(space.events,view.date,{status:'waiting'},view.asc);
+      if(!events.length) {notify('当日没有待复核的提示。');break;}
+      const i=events.findIndex(e=>e.id===view.id);
+      const next=events[(i+1)%events.length];
+      cleanFilters();view.status='waiting';view.id=next.id;view.expanded=true;resetBoard('detail');render();shareFocus(next.id);break;
+    }
     case 'choose':view.id=id;view.tab='detail';view.expanded=true;render();shareFocus(id);break;
     case 'pin':jumpPin(point,Atlas.wide&&button.classList.contains('marker'));if(shown)shareFocus(shown.id);break;
     case 'zin':case 'zout':
