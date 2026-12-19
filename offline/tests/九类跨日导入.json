@@ -1,0 +1,15 @@
+{
+  "format": "saig10.hints.1",
+  "events": [
+    {"occurred":"2026-12-14T00:00:00","point":"P06","type":"03","variant":2},
+    {"occurred":"2026-12-14T01:59:59","point":"P04","type":"07","variant":0},
+    {"occurred":"2026-12-14T02:00:00","point":"P04","type":"09","variant":1},
+    {"occurred":"2026-12-14T05:33:21","point":"P02","type":"08","variant":1},
+    {"occurred":"2026-12-14T06:38:00","point":"P01","type":"05","variant":2},
+    {"occurred":"2026-12-14T06:38:00","point":"P01","type":"06","variant":1},
+    {"occurred":"2026-12-14T11:00:45","point":"P05","type":"02","variant":2},
+    {"occurred":"2026-12-14T20:16:32","point":"P03","type":"04","variant":0},
+    {"occurred":"2026-12-14T23:59:59","point":"P06","type":"01","variant":2},
+    {"occurred":"2026-12-15T00:00:00","point":"P06","type":"01","variant":1}
+  ]
+}

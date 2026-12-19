@@ -41,3 +41,18 @@ desktop.ini
 
 # Licensed site references only
 !/程序/assets/photos/*.jpg
+
+# SQLite state, private inputs and local configuration
+*.db
+*.db-*
+*.db3
+*.wal
+*.journal
+*.jsonl
+*.dpapi
+!.env.example
+.local/
+.runtime/
+.venv/
+__pycache__/
+*.pyc
